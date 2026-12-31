@@ -169,7 +169,7 @@ export const UserAdminView = () => {
 
   return (
     <Box sx={{ width: '100%' }}>
-      <Typography variant="h4" fontWeight="bold" sx={{ mb: 3 }}>
+      <Typography variant="h4" sx={{ fontWeight: 'bold', mb: 3 }}>
         Administración de Usuarios
       </Typography>
 
@@ -188,7 +188,7 @@ export const UserAdminView = () => {
           <Paper key={item.label} variant="outlined" sx={{ p: 2.5 }}>
             <Typography color="text.secondary">{item.label}</Typography>
 
-            <Typography variant="h4" fontWeight="bold" color={item.color}>
+            <Typography variant="h4" sx={{ fontWeight: 'bold', color: item.color }}>
               {item.value}
             </Typography>
           </Paper>

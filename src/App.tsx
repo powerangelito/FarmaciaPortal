@@ -6,6 +6,8 @@ import { MainLayout } from './presentation/layouts/MainLayout';
 import { ConsultationView } from './presentation/views/ConsultationView';
 import { UserAdminView } from './presentation/views/UserAdminView';
 import { ProtectedRoute } from './presentation/components/ProtectedRoute';
+import { DashboardView } from './presentation/views/DashboardView';
+import { ForbiddenView } from './presentation/views/ForbiddenView';
 
 import { ROUTES } from './core/config/routes';
 
@@ -37,14 +39,6 @@ const theme = createTheme({
   },
 });
 
-const DashboardView = () => (
-  <Box sx={{ width: '100%' }}>
-    <Typography variant="h4" sx={{ fontWeight: 'bold' }}>
-      Panel de Control
-    </Typography>
-  </Box>
-);
-
 interface ModulePlaceholderProps {
   title: string;
 }
@@ -73,6 +67,8 @@ function App() {
               <Route index element={<Navigate to={ROUTES.DASHBOARD} replace />} />
 
               <Route path={ROUTES.DASHBOARD} element={<DashboardView />} />
+              <Route path={ROUTES.FORBIDDEN} element={<ForbiddenView />} />
+
               <Route path={ROUTES.PACIENTES} element={<ModulePlaceholder title="Pacientes" />} />
               <Route path={ROUTES.CONSULTAS} element={<ConsultationView />} />
               <Route path={ROUTES.PRESCRIPCIONES} element={<ModulePlaceholder title="Prescripciones" />} />

@@ -1,5 +1,6 @@
 export const ROUTES = {
   LOGIN: '/login',
+  FORBIDDEN: '/403',
   DASHBOARD: '/dashboard',
 
   PACIENTES: '/pacientes',

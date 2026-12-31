@@ -10,6 +10,8 @@ import {
   Typography,
   Divider,
   Collapse,
+  Avatar,
+  Chip,
 } from '@mui/material';
 
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -30,7 +32,9 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 
 import { ROUTES } from '../../core/config/routes';
-import { clearSession } from '../../core/config/session';
+import { clearSession, getSession } from '../../core/config/session';
+import { canAccessRoute, normalizePath } from '../../core/config/permissions';
+import type { RoleName } from '../../core/entities/Role';
 
 interface MenuItem {
   text: string;
@@ -131,11 +135,46 @@ const menuGroups: MenuGroup[] = [
   },
 ];
 
+const filterMenuItems = (items: MenuItem[], role: RoleName): MenuItem[] => {
+  return items.flatMap((item): MenuItem[] => {
+    if (item.children) {
+      const children = filterMenuItems(item.children, role);
+
+      if (children.length === 0) {
+        return [];
+      }
+
+      return [{ ...item, children }];
+    }
+
+    if (item.path && canAccessRoute(role, item.path)) {
+      return [item];
+    }
+
+    return [];
+  });
+};
+
+const filterMenuGroups = (groups: MenuGroup[], role: RoleName): MenuGroup[] => {
+  return groups
+    .map((group) => ({
+      ...group,
+      items: filterMenuItems(group.items, role),
+    }))
+    .filter((group) => group.items.length > 0);
+};
+
 export const Sidebar = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  const session = getSession();
+
+  const visibleMenuGroups = session ? filterMenuGroups(menuGroups, session.rol) : [];
+
+  const currentPath = normalizePath(location.pathname);
 
   const toggleMenu = (name: string, isOpen: boolean) => {
     setExpanded((prev) => ({
@@ -152,9 +191,9 @@ export const Sidebar = () => {
   const renderMenuItem = (item: MenuItem, nested = false) => {
     const hasChildren = Boolean(item.children?.length);
 
-    const isSelected = item.path === location.pathname;
+    const isSelected = item.path === currentPath;
 
-    const hasActiveChild = item.children?.some((child) => child.path === location.pathname) ?? false;
+    const hasActiveChild = item.children?.some((child) => child.path === currentPath) ?? false;
 
     const isExpanded = expanded[item.text] ?? hasActiveChild;
 
@@ -197,8 +236,10 @@ export const Sidebar = () => {
             primary={item.text}
             slotProps={{
               primary: {
-                fontSize: '0.9rem',
-                fontWeight: 500,
+                sx: {
+                  fontSize: '0.9rem',
+                  fontWeight: 500,
+                },
               },
             }}
           />
@@ -238,10 +279,30 @@ export const Sidebar = () => {
         >
           Farmacia
         </Typography>
+        {session && (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.5,
+              mt: 3,
+            }}
+          >
+            <Avatar sx={{ bgcolor: 'primary.main' }}>{session.nombreCompleto.trim().charAt(0).toUpperCase()}</Avatar>
+
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="body2" sx={{ fontWeight: 600 }} noWrap title={session.nombreCompleto}>
+                {session.nombreCompleto}
+              </Typography>
+
+              <Chip label={session.rol} size="small" color="primary" variant="outlined" sx={{ mt: 0.5 }} />
+            </Box>
+          </Box>
+        )}
       </Box>
 
       <Box sx={{ flexGrow: 1, overflowY: 'auto', px: 2 }}>
-        {menuGroups.map((group, index) => (
+        {visibleMenuGroups.map((group, index) => (
           <List
             key={group.title ?? index}
             disablePadding

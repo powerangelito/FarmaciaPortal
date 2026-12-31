@@ -1,7 +1,13 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+
 import { getSession } from '../../core/config/session';
 import { ROUTES } from '../../core/config/routes';
-import { ROLES } from '../../core/entities/Role';
+
+import {
+  canAccessRoute,
+  getModuleByPath,
+  normalizePath,
+} from '../../core/config/permissions';
 
 export const ProtectedRoute = () => {
   const location = useLocation();
@@ -11,8 +17,22 @@ export const ProtectedRoute = () => {
     return <Navigate to={ROUTES.LOGIN} replace />;
   }
 
-  if (location.pathname.replace(/\/+$/, '').toLowerCase() === ROUTES.USUARIOS && session.rol !== ROLES.ADMINISTRADOR) {
-    return <Navigate to={ROUTES.DASHBOARD} replace />;
+  const pathname = normalizePath(location.pathname);
+
+  if (pathname === '/' || pathname === ROUTES.FORBIDDEN) {
+    return <Outlet />;
+  }
+
+  const module = getModuleByPath(pathname);
+
+  if (module && !canAccessRoute(session.rol, pathname)) {
+    return (
+      <Navigate
+        to={ROUTES.FORBIDDEN}
+        replace
+        state={{ from: pathname }}
+      />
+    );
   }
 
   return <Outlet />;
